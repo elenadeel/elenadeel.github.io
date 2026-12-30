@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Genera la web en publica/ a partir de las medidas del diseño (construir/medidas).
+"""Genera la web en docs/ a partir de las medidas del diseño (construir/medidas).
 
 Cada página tiene un diseño por tamaño de pantalla:
   m móvil (<810)  t tablet (810-1199)  d ordenador (1200-1439)  x grande (>=1440)
 Las posiciones se expresan como  a*ancho + b, así se adaptan entre medias.
 """
 import json, os, html, re
-A = os.path.dirname(os.path.abspath(__file__)); SAL = os.path.join(A, '..', 'publica')
+A = os.path.dirname(os.path.abspath(__file__)); SAL = os.path.join(A, '..', 'docs')
 ANCHOS = {'m': (360, 390, 430, 600), 't': (810, 900, 1100), 'd': (1200, 1300), 'x': (1440, 1600, 1920)}
 BASE = {'m': 390, 't': 810, 'd': 1200, 'x': 1440}
 ARCH = json.load(open(f'{A}/archivos.json'))
@@ -411,7 +411,7 @@ def pagina(ruta, cuerpo, clase):
 <title>{esc(TITULO)}</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(TITULO)}">
-<meta property="og:image" content="/compartir.png">
+<meta property="og:image" content="https://elenadeel.github.io/compartir.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icono-claro.png" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/icono-oscuro.png" media="(prefers-color-scheme: dark)">
