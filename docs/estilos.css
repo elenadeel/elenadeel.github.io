@@ -109,6 +109,7 @@ main{container-type:inline-size;position:relative;width:100%}
 .pie.der a.toque{margin-left:-14px}
 .corchetes.toque{z-index:2}.corchetes.toque::before{content:"[ "}.corchetes.toque::after{content:" ]"}
 .boton.toque span{opacity:1}
+@media(max-width:1199.98px){.fila.si{opacity:1!important}}
 .tarjeta.toque .abs{opacity:1!important}.tarjeta.toque .marco{transform:scale(.97)}
 .nota{position:absolute;z-index:2;padding:1px 5px;border-radius:1px;background:#f4f4f4;color:#6e6e6e;font-size:12px;line-height:14.4px;animation:ver .4s cubic-bezier(.22,1,.36,1)}
 .corre{transition:translate .4s cubic-bezier(.22,1,.36,1)}
