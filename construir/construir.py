@@ -109,7 +109,7 @@ def tramos(b):
         if r[0] == 'BR' and len(r) == 1: o += '<br>'; continue
         t = esc(r[0], quote=False).replace('\n', '<br>')
         if r[1] != peso and int(r[1]) >= 600: t = f'<b>{t}</b>'
-        elif r[1] != peso: t = f'<span style="font-weight:{r[1]}">{t}</span>'
+        elif r[1] != peso and not r[0].startswith('Activa el sonido'): t = f'<span style="font-weight:{r[1]}">{t}</span>'
         if r[2] == 'italic' and 'italic' not in b['f'].split()[3]: t = f'<i>{t}</i>'
         if r[3]:
             e = enlace(r[3]); e = '/work' if t == 'Work' and e == '/' else e; t = f'<a href="{esc(e)}"' + (' target="_blank" rel="noopener"' if e.startswith('http') else '') + f'>{t}</a>'
@@ -122,6 +122,7 @@ def fuente(b, op=1):
     rs = [r for r in b.get('runs', []) if len(r) > 5 and r[0].strip()]
     if rs and len({(r[5], r[1]) for r in rs}) == 1 and rs[0][5] != tam:  # el tamaño va en las letras, no en el párrafo
         tam, peso = rs[0][5], rs[0][1]; n = round(b['h'] / float(lh[:-2])) if b['h'] < 24 else 2; lh = f"{num(b['h'] / n)}px"
+    if b.get('txt', '').startswith('Activa el sonido'): tam, lh, peso, esp, cv = '11px', '13.2px', '500', '-0.22px', 'cv'  # Elena: igual que los demás textos (en Framer va distinto)
     e = {'font-size': tam, 'line-height': lh}
     if peso != '500': e['font-weight'] = peso
     if sty != 'normal': e['font-style'] = sty
