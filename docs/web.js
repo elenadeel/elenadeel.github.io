@@ -131,7 +131,7 @@
     const about = d.body.classList.contains('p-about'); let antes
     addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return
-      const ok = innerWidth >= 810; raiz.classList.toggle('con-cursor', ok); c.classList.toggle('si', ok); if (!ok) return
+      const ok = true; raiz.classList.toggle('con-cursor', ok); c.classList.toggle('si', ok); if (!ok) return
       c.style.transform = `translate(${e.clientX}px,${e.clientY}px)`
       const s = e.target.closest?.('[data-cursor]'), en = (q) => e.target.closest?.(q)
       const zona = about && $('.zona').find(visible)?.getBoundingClientRect()

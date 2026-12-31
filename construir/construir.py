@@ -423,7 +423,7 @@ def about(pag):
         exp = next(n for n in nodos if n['cn'] == 'Texto Experiencia')['y']
         ult = bio[-1]; centro = (bio[0].b[0]['y'] + ult.b[0]['y'] + ult.b[0]['h']) / 2
         c0 = expr(bio[0].rect('w'), modo) if modo != 'x' else 'min(' + expr([bio[0].b[0]['w'], bio[0].b[0]['w'] * 1904 / 1424 + 0, 0][:1] + [bio[0].b[0]['w'] * 1920 / 1440] * 2, modo) + ',585px)'
-        if modo == 'x': c0 = 'min(calc(40cqw - 6.4px),585px)'
+        if modo == 'x': c0 = 'min(calc(40cqw - 6.4px),584.5px)'
         e, _ = fuente(bio[0].b[0])
         ps = ''.join(f'<p>{tramos(x.b[0])}</p>' for x in bio)
         o += (f'<section class="bio" style="top:{num(centro)}px;width:{c0}"><div class="etiqueta">{"<span>Sobre mí</span>"}</div>'
@@ -438,12 +438,12 @@ def about(pag):
                 o += f'<div class="abs etiqueta" style="left:{expr(n.rect("x"), modo)};top:{num(y)}px"><span>{esc(hj[id(n)][0].b[0]["txt"])}</span></div>'
             elif nm in ('Grande', 'Pequeño'):
                 t = hj[id(n)][0].b[0]; e, _ = fuente(t); txt = t['txt']; s = est({**pos0(n, modo), **e, 'animation-delay': f'{(.8 + .07 * ns if ns < 5 else .87 + .07 * (ns - 5)):.2f}s'}); ns += 1
-                if txt in SERVICIOS: o += f'<div class="abs cv corchetes sube" style="{s}"' + (f' data-cursor="{esc(SERVICIOS[txt])}"' if modo != 't' else '') + f'><span>{esc(txt)}</span></div>'
+                if txt in SERVICIOS: o += f'<div class="abs cv corchetes sube" style="{s}"' + (f' data-cursor="{esc(SERVICIOS[txt])}"' if modo in 'dx' else '') + f'><span>{esc(txt)}</span></div>'
                 else:
                     h = n['href']; o += f'<a class="abs cv corchetes sube" style="{s}" href="{esc(h)}"{" target=_blank rel=noopener" if h.startswith("http") else ""}><span>{esc(txt)}</span></a>'
             elif isinstance(g, list): o += bloque_texto(g, None, modo, 'abs', 'p', True, 'lineas' + (' tarde' if n['cn'] == 'Texto Formación' else ' algo'))
             else: o += pintar(g, hj, None, modo)
-        y0, y1 = {'m': (0, 0), 't': (768, 1287), 'd': (789, 1365), 'x': (919, 1495)}[modo]
+        y0, y1 = {'m': (765, 1751), 't': (768, 1287), 'd': (789, 1365), 'x': (919, 1495)}[modo]
         o = f'<div class="abs zona" style="left:0;right:0;top:{y0}px;height:{y1 - y0}px"></div>' + o
         v += vista(modo, H, o)
     return cabecera(pag, 'cab-gris') + f'<main>{v}</main>'

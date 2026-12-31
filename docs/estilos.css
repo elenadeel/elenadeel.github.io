@@ -48,6 +48,7 @@ main{container-type:inline-size;position:relative;width:100%}
 @media(max-width:809.98px){
  .cab{display:flex;justify-content:space-between;padding:16px;color:rgba(69,69,69,.5);background:#fff;position:fixed;mix-blend-mode:normal;pointer-events:auto}
  .cab nav{display:contents}.cab a,.cab .c-nombre{position:static}.cab .c-prof{display:none}
+ .cab-dif a:hover{color:#454545}
  .cab-blanca{position:absolute;background:none;color:#fff;mix-blend-mode:difference}
 }
 .pie a{color:rgba(69,69,69,.5)}
@@ -96,7 +97,7 @@ main{container-type:inline-size;position:relative;width:100%}
 .bio{position:absolute;left:16px;transform:translateY(-50%)}
 .bio .etiqueta{position:absolute;bottom:calc(100% + 20px)}
 .corchetes{white-space:pre;background:#fff}
-@media(hover:hover) and (min-width:810px){.corchetes:hover{z-index:2}.corchetes:hover::before{content:"[ "}.corchetes:hover::after{content:" ]"}}
+@media(hover:hover){.corchetes:hover{z-index:2}.corchetes:hover::before{content:"[ "}.corchetes:hover::after{content:" ]"}}
 
 /* Movimiento */
 .js .aparece{opacity:0;transform:translateY(30px)}
