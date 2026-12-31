@@ -277,6 +277,7 @@ def pieza(g, hj):
 
 def flujo(raiz, hj, H):
     """Móvil: las piezas van en columna, porque el alto de los textos cambia con el ancho."""
+    # Elena pidió (31 dic 2026) la misma entrada de textos y piezas que en tablet; en Framer el móvil no la tiene
     gr = agrupar(raiz); it = []
     for g in gr:
         ns = g if isinstance(g, list) else [g]
@@ -299,13 +300,13 @@ def flujo(raiz, hj, H):
                 sig = [b - a for a, b in zip(arriba(gs), arriba(bandas[i + 1][2]))]
                 if max(sig) - min(sig) < 1: e['min-height'] = f'{num(y1 - y0)}px'
             ps = ''.join(f'<p{propio(x.b[1], gs[0][0].b[1])}>{tramos(x.b[1])}</p>' for x in gs[0])
-            o += f'<div class="texto-m{" cv" if cv else ""}" style="margin-top:{m}px;{est(e)}">{ps}</div>'
+            o += f'<div class="texto-m{" cv" if cv else ""} lineas" style="margin-top:{m}px;{est(e)}">{ps}</div>'
         else:
             dentro = ''
             for g in gs:
                 s = pieza(g, hj)
                 s = re.sub(r'top:[^;"]+', f'top:{num(g["y"] - y0)}px', s, count=1); dentro += s
-            o += f'<div class="banda" style="margin-top:{m}px;height:{num(y1 - y0)}px">{dentro}</div>'
+            o += f'<div class="banda aparece" style="margin-top:{m}px;height:{num(y1 - y0)}px">{dentro}</div>'
     return f'<div class="flujo" style="min-height:{num(H[1])}px">{o}</div>'
 
 # ---------- Home ----------
