@@ -182,7 +182,7 @@ def pintar(nodo, hijos, padre, modo, clase='', pos=True):
     elif 'Fondo' in (b.get('nm') or '') and b.get('bi'):
         c['background'] = color(re.search(r'fill=%22(rgba?\([^)]*\))', b['bi']).group(1)); c['border-radius'] = '1px'
     if b.get('ov') == 'clip' or b['t'] == 'C': c['overflow'] = 'hidden'
-    if b.get('bd'): c['border-bottom'] = '1px solid rgb(207,207,207)'
+    if b.get('bd'): c['border-bottom'] = '.6px solid rgb(207,207,207)'  # el navegador lo ajusta: medio píxel en pantallas de alta resolución
     op = b.get('op', 1) / (padre.b[0].get('op', 1) if padre else 1)
     if op < .985: c['opacity'] = num(op)
     for h in agrupar(hijos.get(id(nodo), [])): o += pintar(h, hijos, nodo, modo)
