@@ -97,6 +97,7 @@ main{container-type:inline-size;position:relative;width:100%}
 .bio{position:absolute;left:16px;transform:translateY(-50%)}
 .bio .etiqueta{position:absolute;bottom:calc(100% + 20px)}
 .corchetes{white-space:pre;background:#fff}
+.flecha{margin-left:4px}
 @media(hover:hover){.corchetes:hover{z-index:2}.corchetes:hover::before{content:"[ "}.corchetes:hover::after{content:" ]"}}
 
 /* Toques: lo mismo que con el ratón encima, al pulsar con el dedo */

@@ -264,6 +264,8 @@ def proyecto(pag, slug):
         else: v += vista(modo, H, p + g)
     return cabecera(pag, 'cab-dif') + f'<main>{v}</main>'
 
+# Flecha de los enlaces de Contacto en móvil y tablet (la pidió Elena; dibujada para que el iPhone no la cambie por un emoji)
+FLECHA = '<svg class="flecha" viewBox="0 0 8 8" width="8" height="8" aria-hidden="true"><path d="M1 7 6.9 1.1M2.2 1.1h4.7v4.7" fill="none" stroke="currentColor" stroke-width="1.05"/></svg>'
 APAR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'medidas', 'apariciones.json')))
 FALTAN = []
 def aparece(n):
@@ -441,7 +443,7 @@ def about(pag):
                 t = hj[id(n)][0].b[0]; e, _ = fuente(t); txt = t['txt']; s = est({**pos0(n, modo), **e, 'animation-delay': f'{(.8 + .07 * ns if ns < 5 else .87 + .07 * (ns - 5)):.2f}s'}); ns += 1
                 if txt in SERVICIOS: o += f'<div class="abs cv corchetes sube" style="{s}"' + f' data-cursor="{esc(SERVICIOS[txt])}"' + f'><span>{esc(txt)}</span></div>'
                 else:
-                    h = n['href']; o += f'<a class="abs cv corchetes sube" style="{s}" href="{esc(h)}"{" target=_blank rel=noopener" if h.startswith("http") else ""}><span>{esc(txt)}</span></a>'
+                    h = n['href']; o += f'<a class="abs cv corchetes sube" style="{s}" href="{esc(h)}"{" target=_blank rel=noopener" if h.startswith("http") else ""}><span>{esc(txt)}</span>{FLECHA if modo in "mt" else ""}</a>'
             elif isinstance(g, list): o += bloque_texto(g, None, modo, 'abs', 'p', True, 'lineas' + (' tarde' if n['cn'] == 'Texto Formación' else ' algo'))
             else: o += pintar(g, hj, None, modo)
         y0, y1 = {'m': (765, 1751), 't': (768, 1287), 'd': (789, 1365), 'x': (919, 1495)}[modo]
