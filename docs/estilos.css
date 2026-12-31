@@ -33,6 +33,8 @@ main{container-type:inline-size;position:relative;width:100%}
 .c-about{left:calc(100% - 177px)}.c-moodboard{left:calc(100% - 80px)}
 .cab-blanca{color:#fff;mix-blend-mode:difference}
 .cab-blanca a:hover{color:rgba(255,255,255,.6)}
+.cab-blanca .c-nombre{pointer-events:auto}
+@media(min-width:810px){.cab-blanca .c-prof{pointer-events:auto;left:50%;right:auto;translate:-50%}}
 .cab-dif{position:fixed;mix-blend-mode:difference;color:#5d5d5d}
 .cab-dif a,.cab-dif span{transition:color .3s ease}
 .cab-dif [data-sobre]{color:#fff}
@@ -49,7 +51,6 @@ main{container-type:inline-size;position:relative;width:100%}
  .cab{display:flex;justify-content:space-between;padding:16px;color:rgba(69,69,69,.5);background:#fff;position:fixed;mix-blend-mode:normal;pointer-events:auto}
  .cab nav{display:contents}.cab a,.cab .c-nombre{position:static}.cab .c-prof{display:none}
  .cab-blanca{position:absolute;background:none;color:#fff;mix-blend-mode:difference}
- .cab a:hover:not([aria-current]){color:inherit}
 }
 .pie a{color:rgba(69,69,69,.5)}
 .pie a:hover{color:#454545}
@@ -120,5 +121,5 @@ main{container-type:inline-size;position:relative;width:100%}
 #cursor.si{opacity:1}
 #cursor div{position:absolute;left:24px;top:-2px;width:240px;padding:1px 5px;border-radius:1px;background:#f4f4f4;color:#6e6e6e;font-size:12px;line-height:14.4px}
 #cursor.claro{color:#fff!important}
-#cursor.scroll{background:none;width:auto;height:auto;left:-15px;color:#454545}
+#cursor.scroll{background:none;width:auto;height:auto;left:-15px;top:-6px;color:#454545}
 @media(hover:hover) and (pointer:fine){.con-cursor,.con-cursor *{cursor:none!important}}

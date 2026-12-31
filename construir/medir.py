@@ -18,7 +18,7 @@ const bg=s.backgroundColor,bd=['Top','Right','Bottom','Left'].map(k=>parseFloat(
 const aft=getComputedStyle(e,'::after');
 const has=(bg!='rgba(0, 0, 0, 0)'&&bg!='transparent')||bd.some(x=>x)||(aft.content!='none'&&parseFloat(aft.borderBottomWidth)>0)||s.backgroundImage!='none';
 if(has&&r.width&&r.height){b.t='B';b.bg=bg;if(bd.some(x=>x))b.bd=bd.join()+s.borderBottomColor;else if(parseFloat(aft.borderBottomWidth)>0)b.bd='A'+aft.borderBottomWidth+aft.borderBottomColor+aft.borderTopWidth;if(s.backgroundImage!='none')b.bi=s.backgroundImage;b.nm=e.getAttribute('data-framer-name')||'';b.ov=s.overflow;out.push(b);par=out.length-1}
-else if(s.overflow!='visible'&&r.width&&(s.borderRadius!='0px'||e.querySelector(':scope>video,:scope>div>img,:scope>img'))){b.t='C';b.nm=e.getAttribute('data-framer-name')||'';out.push(b);par=out.length-1}
+else if(s.overflow!='visible'&&r.width&&(s.borderRadius!='0px'||e.querySelector(':scope>video,:scope>div>img,:scope>img')||(r.height<1000&&!e.querySelector('p')&&[...e.querySelectorAll('img,video')].some(q=>{const k=q.getBoundingClientRect();return k.left<r.left-.5||k.right>r.right+.5||k.top<r.top-.5||k.bottom>r.bottom+.5})))){b.t='C';b.nm=e.getAttribute('data-framer-name')||'';out.push(b);par=out.length-1}
 for(const c of e.children)walk(c,par)};walk(document.querySelector('#main')||document.body);
 return {H:document.documentElement.scrollHeight,main:out}}'''
 w=int(sys.argv[1]);m=w<500

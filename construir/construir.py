@@ -82,16 +82,16 @@ def color(c):
     return f'rgb({",".join(m)})'
 
 def media(n, padre, modo, est_extra=''):
-    f = ARCH[n['src']]; c = caja(n, padre, modo)
+    f = ARCH[n['src']]; c = caja(n, padre, modo); ap = aparece(n)
     if n.b[0].get('rad') and n.b[0]['rad'] != '0px': c['border-radius'] = n.b[0]['rad']
     s = est(c)
     if n['t'] == 'VIDEO':
         ctl = n.b[0]['v'][4]
-        return f'<video class="abs" style="{s}" data-src="/media/{f["f"]}" loop muted playsinline preload="none"{" controls" if ctl else ""}></video>'
-    if f['f'].endswith('.svg'): return f'<img class="abs" style="{s}" src="/media/{f["f"]}" loading="lazy" alt="">'
+        return f'<video class="abs{ap}" style="{s}" data-src="/media/{f["f"]}" loop muted playsinline preload="none"{" controls" if ctl else ""}></video>'
+    if f['f'].endswith('.svg'): return f'<img class="abs{ap}" style="{s}" src="/media/{f["f"]}" loading="lazy" alt="">'
     ss = ''
     if 's' in f: ss = f' srcset="/media/{f["s"]} 900w, /media/{f["f"]} {f["w"]}w" sizes="{round(max(n.rect("w")))}px"'
-    return f'<img class="abs" style="{s}" src="/media/{f["f"]}"{ss} width="{f["w"]}" height="{f["h"]}" loading="lazy" decoding="async" alt="">'
+    return f'<img class="abs{ap}" style="{s}" src="/media/{f["f"]}"{ss} width="{f["w"]}" height="{f["h"]}" loading="lazy" decoding="async" alt="">'
 
 def enlace(h):
     if not h or h == 'None': return h
@@ -174,7 +174,7 @@ def pintar(nodo, hijos, padre, modo, clase='', pos=True):
     o = ''
     if isinstance(nodo, list): return bloque_texto(nodo, padre, modo)
     if nodo['t'] in ('IMG', 'VIDEO'): return media(nodo, padre, modo)
-    c = caja(nodo, padre, modo); b = nodo.b[0]
+    c = caja(nodo, padre, modo); b = nodo.b[0]; clase += aparece(nodo)
     if not pos: c = {'height': c['height'], 'width': c['width']}
     if b.get('rad'): c['border-radius'] = b['rad']
     if not vacio(b): c['background'] = color(b['bg'])
@@ -185,7 +185,7 @@ def pintar(nodo, hijos, padre, modo, clase='', pos=True):
     op = b.get('op', 1) / (padre.b[0].get('op', 1) if padre else 1)
     if op < .985: c['opacity'] = num(op)
     for h in agrupar(hijos.get(id(nodo), [])): o += pintar(h, hijos, nodo, modo)
-    return f'<div class="{"abs " if pos else ""}{clase}" style="{est(c)}">{o}</div>'
+    return f'<div class="{("abs " if pos else "") + clase.strip()}" style="{est(c)}">{o}</div>'
 
 def arbol(nodos):
     h = {}
@@ -237,6 +237,8 @@ def proyecto(pag, slug):
                 ef = 'lineas' if n.b[0]['cn'].startswith(('Descrip', 'Crédit', 'Proyecto desa')) or 'proyecto:' in t or t.startswith('Proyecto desa') else ''
                 if modo == 'm': ef = ''  # en el móvil los textos de proyecto no llevan animación
                 s = bloque_texto(g, None, modo, 'abs', etq, True, ef)
+                # En tablet una línea de Thermomix cabe por décimas; en el diseño «en» baja a la siguiente
+                if slug == 'algo-se-cuece' and modo == 't' and 'inspiran en' in ''.join(x.b[0]['txt'] for x in g): s = re.sub(r'width:([\d.]+)px', lambda m: f'width:{num(float(m[1]) - 1.5)}px', s, count=1)
             else:
                 if href:
                     txt = hj[id(n)][0].b[0]['txt']
@@ -248,10 +250,11 @@ def proyecto(pag, slug):
             panel += s
         # galería
         raiz = [n for n in libres if tope(n)]
+        FALTAN[:] = APAR[slug][modo]
         if modo == 'm': gal = flujo(raiz, hj, H)
         else:
-            gal = ''.join(pintar(g, hj, None, modo, '' if isinstance(g, list) else 'aparece') if isinstance(g, list) or g['t'] in 'BC'
-                          else f'<div class="aparece">{pintar(g, hj, None, modo)}</div>' for g in agrupar(raiz))
+            gal = ''.join(pieza(g, hj) for g in agrupar(raiz))
+        if FALTAN: print('sin colocar', slug, modo, FALTAN)
         out[modo] = (f'<div class="fijo">{panel}</div>', gal, H)
     if out['d'][0] == out['x'][0]: pass
     v = ''
@@ -260,6 +263,17 @@ def proyecto(pag, slug):
         if modo == 'm': v += f'<div class="v v-m"><div class="titulo-m">{p}</div>{g}</div>'
         else: v += vista(modo, H, p + g)
     return cabecera(pag, 'cab-dif') + f'<main>{v}</main>'
+
+APAR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'medidas', 'apariciones.json')))
+FALTAN = []
+def aparece(n):
+    """« aparece» si esa pieza lleva el efecto de aparición en el diseño (cambia según el formato)."""
+    c = [q for q in FALTAN if all(abs(q[i] - n[k]) < 2.5 for i, k in enumerate('xywh') if k != 'y') and abs(q[1] - n['y']) < 50]
+    if c: FALTAN.remove(min(c, key=lambda q: abs(q[1] - n['y']))); return ' aparece'
+    return ''
+
+def pieza(g, hj):
+    return pintar(g, hj, None, MODO)
 
 def flujo(raiz, hj, H):
     """Móvil: las piezas van en columna, porque el alto de los textos cambia con el ancho."""
@@ -273,17 +287,23 @@ def flujo(raiz, hj, H):
         if bandas and y0 < bandas[-1][1] - 1 and not isinstance(g, list): bandas[-1][2].append(g); bandas[-1][1] = max(bandas[-1][1], y1)
         else: bandas.append([y0, y1, [g]])
     o, ant = '', 0
-    for y0, y1, gs in bandas:
+    arriba = lambda gs: [min(v) for v in zip(*((g[0] if isinstance(g, list) else g).rect('y') for g in gs))]
+    for i, (y0, y1, gs) in enumerate(bandas):
         m = num(y0 - ant); ant = y1
         if isinstance(gs[0], list):
             e, cv = fuente(gs[0][0].b[0])
             if gs[0][0].b[0].get('op', 1) < .985: e['opacity'] = num(gs[0][0].b[0]['op'])
+            # Hay textos con alto fijo: lo que va debajo no sube aunque ocupen menos líneas
+            hs = [b - a + h for a, b, h in zip(gs[0][0].rect('y'), gs[0][-1].rect('y'), gs[0][-1].rect('h'))]
+            if i + 1 < len(bandas) and max(hs) - min(hs) > 1:
+                sig = [b - a for a, b in zip(arriba(gs), arriba(bandas[i + 1][2]))]
+                if max(sig) - min(sig) < 1: e['min-height'] = f'{num(y1 - y0)}px'
             ps = ''.join(f'<p{propio(x.b[1], gs[0][0].b[1])}>{tramos(x.b[1])}</p>' for x in gs[0])
             o += f'<div class="texto-m{" cv" if cv else ""}" style="margin-top:{m}px;{est(e)}">{ps}</div>'
         else:
             dentro = ''
             for g in gs:
-                s = pintar(g, hj, None, 'm', 'aparece') if g['t'] in 'BC' else pintar(g, hj, None, 'm')
+                s = pieza(g, hj)
                 s = re.sub(r'top:[^;"]+', f'top:{num(g["y"] - y0)}px', s, count=1); dentro += s
             o += f'<div class="banda" style="margin-top:{m}px;height:{num(y1 - y0)}px">{dentro}</div>'
     return f'<div class="flujo" style="min-height:{num(H[1])}px">{o}</div>'
@@ -378,6 +398,8 @@ def moodboard(pag):
                 ult = f'<figure class="abs pieza" style="{est(c)}"{dat}><img src="/media/{f["f"]}" width="{f["w"]}" height="{f["h"]}" loading="lazy" decoding="async" alt="{alt}" style="border-radius:{n.b[0].get("rad", "0")}">'
             elif n['t'] == 'T' and n['cn'] == 'Pie de foto' and ult:
                 ult += f'<figcaption>{tramos(n.b[0])}</figcaption>'
+            elif isinstance(g, list) and any(q[3] for q in n.b[0]['runs'] if len(q) > 3):  # menú de abajo
+                o += bloque_texto(g, None, modo, 'abs pie' + (' der' if n['txt'] in ('About', 'Moodboard') else ''))
             else: o += pintar(g, arbol(nodos), None, modo)
         o += ult + '</figure>' if ult else ''
         v += vista(modo, H, o)
