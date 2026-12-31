@@ -134,7 +134,7 @@
       c.style.transform = `translate(${e.clientX}px,${e.clientY}px)`
       const s = e.target.closest?.('[data-cursor]'), en = (q) => e.target.closest?.(q)
       const zona = about && $('.zona').find(visible)?.getBoundingClientRect()
-      const scroll = about ? !(e.clientY >= zona.top && e.clientY < zona.bottom) && !(en('a') && innerWidth >= 1200) : en('.intro') && !en('a,.c-nombre,.c-prof')
+      const scroll = about ? !(e.clientY >= zona.top && e.clientY < zona.bottom) && !(en('a') && innerWidth >= 1200) : en('.intro,.cab') && !en('a') && e.pageY >= 29.2
       const k = s ? s.dataset.cursor : scroll ? '#' : ''
       if (k === antes) return
       antes = k; c.classList.toggle('scroll', k === '#'); c.classList.toggle('claro', k === '#' && !about); c.innerHTML = ''

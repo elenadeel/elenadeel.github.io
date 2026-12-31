@@ -33,8 +33,6 @@ main{container-type:inline-size;position:relative;width:100%}
 .c-about{left:calc(100% - 177px)}.c-moodboard{left:calc(100% - 80px)}
 .cab-blanca{color:#fff;mix-blend-mode:difference}
 .cab-blanca a:hover{color:rgba(255,255,255,.6)}
-.cab-blanca .c-nombre{pointer-events:auto}
-@media(min-width:810px){.cab-blanca .c-prof{pointer-events:auto;left:50%;right:auto;translate:-50%}}
 .cab-dif{position:fixed;mix-blend-mode:difference;color:#5d5d5d}
 .cab-dif a,.cab-dif span{transition:color .3s ease}
 .cab-dif [data-sobre]{color:#fff}
