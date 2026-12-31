@@ -19,11 +19,15 @@
   ver($('.aparece'), (e) => e.classList.add('ya'), { threshold: 0.15 })
   ver($('.sube'), (e) => e.classList.add('ya'))
 
+  // Las etiquetas de About flotan solo cuando se ven, cada una a su ritmo
+  const flota = new IntersectionObserver((xs) => xs.forEach((x) => x.target.classList.toggle('a-la-vista', x.isIntersecting)))
+  $('.etiqueta').forEach((e) => flota.observe(e))
+
   // Los textos entran línea a línea
   const enLineas = (bloque) => {
-    const lento = bloque.classList.contains('lento'), algo = bloque.classList.contains('algo'), tarde = bloque.classList.contains('tarde')
+    const lento = bloque.classList.contains('lento'), algo = bloque.classList.contains('algo'), tarde = bloque.classList.contains('tarde'), movil = bloque.classList.contains('movil')
     let t = algo ? 0.1 : tarde ? 0.8 : 0
-    const original = bloque.innerHTML, dur = lento ? 2 : algo || tarde ? 1 : 1.2
+    const original = bloque.innerHTML, dur = lento ? 2 : algo || tarde || movil ? 1 : 1.2, paso = movil ? 0.022 : 0.07
     $('p', bloque).forEach((p) => {
       if (!p.textContent.trim()) return
       const w = d.createTreeWalker(p, NodeFilter.SHOW_TEXT), nodos = []
@@ -38,12 +42,19 @@
         if (y !== null && b - y > 6) filas.push([])
         y = b; filas.at(-1).push(conEstilo(s))
       })
-      p.innerHTML = filas.map((f) => `<span class="linea" style="--d:${dur}s;animation-delay:${(t += 0.07).toFixed(2)}s">${f.join('') || '&nbsp;'}</span>`).join('')
+      p.innerHTML = filas.map((f) => `<span class="linea" style="--d:${dur}s;animation-delay:${(t += paso).toFixed(3)}s">${f.join('') || '&nbsp;'}</span>`).join('')
     })
     bloque.classList.add('ya')
     setTimeout(() => { bloque.innerHTML = original }, (t + dur) * 1000 + 100)
   }
   d.fonts.ready.then(() => ver($('.lineas'), enLineas))
+
+  // El enlace a la página en la que ya estás sube al principio con un desplazamiento suave
+  d.addEventListener('click', (e) => {
+    const a = e.target.closest('a')
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || !(a.getAttribute('href') === '#' || a.hasAttribute('aria-current'))) return
+    e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' })
+  })
 
   // Home: vista previa de cada proyecto
   const filas = $('.fila')
@@ -54,9 +65,11 @@
     const poner = (f) => { quitar(); const p = mia(f), i = p.firstElementChild; if (!i.src) i.src = i.dataset.src; p.classList.add('si'); f.classList.add('si') }
     filas.forEach((f) => {
       f.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && ancho.matches) poner(f) })
-      f.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && ancho.matches) quitar() })
+      f.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && ancho.matches && !e.relatedTarget?.closest?.('.previa.si')) quitar() })
       f.addEventListener('click', (e) => { if (!ancho.matches) { e.preventDefault(); f.classList.contains('si') ? quitar() : poner(f) } })
     })
+    // La vista previa sigue abierta mientras el ratón está encima de ella
+    $('.previa').forEach((p) => p.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && ancho.matches) { const f = e.relatedTarget?.closest?.('.fila'); if (!f || mia(f) !== p) quitar() } }))
     d.addEventListener('click', (e) => { if (!e.target.closest('.fila,.previa')) quitar() })
     addEventListener('load', () => $('.previa img').filter((i) => getComputedStyle(i.closest('.v')).display !== 'none').forEach((i) => { i.src = i.dataset.src }))
     addEventListener('pageshow', quitar)
@@ -111,7 +124,7 @@
     addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', pedir)
   }
 
-  // Cursor: cuadrado gris; en About, "Scroll" y las descripciones de los servicios
+  // Cursor: cuadrado gris; "Scroll" en la entrada de la Home y en "Sobre mí"; en About, las descripciones de los servicios
   if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
     const c = d.createElement('div'); c.id = 'cursor'; d.body.append(c)
     const about = d.body.classList.contains('p-about'); let antes
@@ -119,9 +132,12 @@
       if (e.pointerType !== 'mouse') return
       const ok = innerWidth >= 810; raiz.classList.toggle('con-cursor', ok); c.classList.toggle('si', ok); if (!ok) return
       c.style.transform = `translate(${e.clientX}px,${e.clientY}px)`
-      const s = e.target.closest?.('[data-cursor]'), k = s ? s.dataset.cursor : about && !e.target.closest?.('a') ? '#' : ''
+      const s = e.target.closest?.('[data-cursor]'), en = (q) => e.target.closest?.(q)
+      const zona = about && $('.zona').find(visible)?.getBoundingClientRect()
+      const scroll = about ? !(e.clientY >= zona.top && e.clientY < zona.bottom) && !(en('a') && innerWidth >= 1200) : en('.intro') && !en('a')
+      const k = s ? s.dataset.cursor : scroll ? '#' : ''
       if (k === antes) return
-      antes = k; c.classList.toggle('scroll', k === '#'); c.innerHTML = ''
+      antes = k; c.classList.toggle('scroll', k === '#'); c.classList.toggle('claro', k === '#' && !about); c.innerHTML = ''
       if (k === '#') c.textContent = 'Scroll'
       else if (k) { const t = d.createElement('div'); t.textContent = k; c.append(t) }
     }, { passive: true })

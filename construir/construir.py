@@ -26,7 +26,7 @@ TITULOS = json.load(open(f'{A}/titulos-moodboard.json'))
 esc = html.escape
 
 def num(v):
-    s = f'{v:.2f}'.rstrip('0').rstrip('.')
+    s = f'{v:.3f}'.rstrip('0').rstrip('.')
     return '0' if s in ('-0', '') else s
 
 class Nodo:
@@ -45,6 +45,8 @@ def leer(pag, modo):
             if b['nm' if 'nm' in b else 'cn'] == 'Variant 1' and b['t'] == 'B' and b['w'] == 14: continue
             if b['cn'] == 'Texto Scroll' or i == 0: continue
             if b['y'] >= d['H'] and not b.get('pos'): continue
+            if b['t'] == 'T' and b['cn'].startswith('Créditos') and ' 11px ' in b['f']:  # Tintoretto: mismo interlineado que los demás proyectos
+                b['y'] += b['h'] - 21.6; b['h'] = 21.6; b['f'] = '9px 10.8px 400 normal -0.18px rgb(69, 69, 69) start cv'
             k = (b['t'], b.get('src') or b.get('txt') or b.get('nm') or '')
             c[k] = c.get(k, 0) + 1; v[k + (c[k],)] = (i, b)
         vistas.append(v)
@@ -61,7 +63,7 @@ def expr(vals, modo):
     ws = ANCHOS[modo]
     a = (vals[-1] - vals[0]) / (ws[-1] - ws[0]); b = vals[0] - a * ws[0]
     if abs(a) < 0.0006: return num(vals[0]) + 'px'
-    p = num(a * 100) if abs(round(a * 100, 2) - a * 100) < .0005 else f'{a*100:.4f}'.rstrip('0')
+    p = f'{a*100:.4f}'.rstrip('0').rstrip('.')
     if abs(b) < 0.03: return f'{p}cqw'
     return f'calc({p}cqw {"+" if b > 0 else "-"} {num(abs(b))}px)'
 
@@ -135,8 +137,11 @@ def bloque_texto(ns, padre, modo, clase='abs', etiqueta='p', posicion=True, efec
     if posicion:
         c = caja(n, padre, modo); del c['height']
         lh = float(re.match(r'[\d.]+', b['f'].split()[1]).group())
-        una = len(ns) == 1 and all(h < lh * 1.5 for h in n.rect('h')) and not re.search(r'\) (center|end|right)', b['f'])
-        if una: del c['width']; c['white-space'] = 'nowrap'
+        # Si en el diseño ninguna línea se parte, aquí tampoco puede partirse
+        enteras = all(h < lh * (x.b[0]['runs'].count(['BR']) + 1.5) for x in ns for h in x.rect('h'))
+        if enteras:
+            c['white-space'] = 'nowrap'
+            if not re.search(r'\) (center|end|right)', b['f']): del c['width']
         e = {**c, **e}
     op = b.get('op', 1) / (padre.b[0].get('op', 1) if padre else 1)
     if 'op' in b and op < .985: e['opacity'] = num(op)
@@ -190,9 +195,10 @@ def arbol(nodos):
 # ---------- cabeceras ----------
 MENU = [('Work', '/work'), ('About', '/about'), ('Moodboard', '/moodboard')]
 def cabecera(pag, clase):
+    nom = '<span class="c-nombre">Elena del Campo</span>' if pag == '_' else '<a class="c-nombre" href="/">Elena del Campo</a>'
     act = {'_work': 'Work', '_about': 'About', '_moodboard': 'Moodboard'}.get(pag)
     li = ''.join(f'<a class="{"izq" if t == "Work" else "der"} c-{t.lower()}" href="{u}"{" aria-current=page" if t == act else ""}>{t}</a>' for t, u in MENU)
-    return (f'<header class="cab {clase}"><a class="c-nombre" href="/">Elena del Campo</a>'
+    return (f'<header class="cab {clase}">{nom}'
             f'<span class="c-prof">Art Director &amp; Graphic Designer</span><nav>{li}</nav></header>')
 
 def es_cab(n):
@@ -229,6 +235,7 @@ def proyecto(pag, slug):
                 t = n.b[0]['txt']
                 etq = 'h1' if n.b[0]['f'].startswith(('18px', '19px')) and '600' in n.b[0]['f'] else 'p'
                 ef = 'lineas' if n.b[0]['cn'].startswith(('Descrip', 'Crédit', 'Proyecto desa')) or 'proyecto:' in t or t.startswith('Proyecto desa') else ''
+                if modo == 'm': ef = ''  # en el móvil los textos de proyecto no llevan animación
                 s = bloque_texto(g, None, modo, 'abs', etq, True, ef)
             else:
                 if href:
@@ -272,7 +279,7 @@ def flujo(raiz, hj, H):
             e, cv = fuente(gs[0][0].b[0])
             if gs[0][0].b[0].get('op', 1) < .985: e['opacity'] = num(gs[0][0].b[0]['op'])
             ps = ''.join(f'<p{propio(x.b[1], gs[0][0].b[1])}>{tramos(x.b[1])}</p>' for x in gs[0])
-            o += f'<div class="texto-m lineas{" cv" if cv else ""}" style="margin-top:{m}px;{est(e)}">{ps}</div>'
+            o += f'<div class="texto-m{" cv" if cv else ""}" style="margin-top:{m}px;{est(e)}">{ps}</div>'
         else:
             dentro = ''
             for g in gs:
@@ -320,7 +327,7 @@ def expr2(a, b, w):
 
 def pie(g, modo, H):
     """Menú del pie: en pantallas muy altas baja hasta el borde inferior (salvo en el móvil)."""
-    t = bloque_texto(g, None, modo, 'abs pie')
+    t = bloque_texto(g, None, modo, 'abs pie' + (' der' if g[0]['txt'] in ('About', 'Moodboard') else ''))
     if modo == 'm': return t
     n = g[0]; ab = expr([h - y - q for h, y, q in zip(H, n.rect('y'), n.rect('h'))], modo)
     return re.sub(r'top:[^;"]+', f'bottom:{ab}', t, count=1)
@@ -339,9 +346,18 @@ def work(pag):
             caja0 = Nodo([{'x': min(n.b[i]['x'] for n in ns), 'y': min(n.b[i]['y'] for n in ns),
                            'w': max(n.b[i]['x'] + n.b[i]['w'] for n in ns) - min(n.b[i]['x'] for n in ns),
                            'h': max(n.b[i]['y'] + n.b[i]['h'] for n in ns) - min(n.b[i]['y'] for n in ns)} for i in range(len(ANCHOS[modo]))])
-            o += f'<a class="abs tarjeta" href="{h}" style="{est(caja(caja0, None, modo) | pos0(caja0, modo))}">' + ''.join(pintar(g, hj, caja0, modo) for g in agrupar(ns)) + '</a>'
+            o += f'<a class="abs tarjeta" href="{h}" style="{est(caja(caja0, None, modo) | pos0(caja0, modo))}">' + ''.join(marco(g, pintar(g, hj, caja0, modo), hj) for g in agrupar(sueltos(ns, hj))) + '</a>'
         v += vista(modo, H, o)
     return cabecera(pag, 'cab-gris') + f'<main>{v}</main>'
+
+def sueltos(ns, hj):
+    """Una tarjeta que viene entera en una caja se reparte en marco y textos, como las demás."""
+    return hj.get(id(ns[0]), []) if len(ns) == 1 and ns[0]['t'] == 'B' else ns
+
+def marco(g, s, hj):
+    """Marca la imagen de la tarjeta, que es lo que encoge al pasar el ratón."""
+    if isinstance(g, list) or not ('<video' in s or '<img' in s): return s
+    return s.replace('class="abs ', 'class="abs marco ', 1) if 'class="abs ' in s.split('>')[0] else s.replace('class="abs"', 'class="abs marco"', 1)
 
 def pos0(n, modo): return {'left': expr(n.rect('x'), modo), 'top': expr(n.rect('y'), modo)}
 
@@ -382,7 +398,7 @@ def about(pag):
         e, _ = fuente(bio[0].b[0])
         ps = ''.join(f'<p>{tramos(x.b[0])}</p>' for x in bio)
         o += (f'<section class="bio" style="top:{num(centro)}px;width:{c0}"><div class="etiqueta">{"<span>Sobre mí</span>"}</div>'
-              f'<div class="cv {"entra-ya" if modo == "m" else "lineas lento"}" style="{est(e)}">{ps}</div></section>')
+              f'<div class="cv {"lineas movil" if modo == "m" else "lineas lento"}" style="{est(e)}">{ps}</div></section>')
         ns = 0
         for g in agrupar([n for n in nodos if n.p is None or n.p not in nodos]):
             n = g[0] if isinstance(g, list) else g
@@ -393,11 +409,13 @@ def about(pag):
                 o += f'<div class="abs etiqueta" style="left:{expr(n.rect("x"), modo)};top:{num(y)}px"><span>{esc(hj[id(n)][0].b[0]["txt"])}</span></div>'
             elif nm in ('Grande', 'Pequeño'):
                 t = hj[id(n)][0].b[0]; e, _ = fuente(t); txt = t['txt']; s = est({**pos0(n, modo), **e, 'animation-delay': f'{(.8 + .07 * ns if ns < 5 else .87 + .07 * (ns - 5)):.2f}s'}); ns += 1
-                if txt in SERVICIOS: o += f'<div class="abs cv corchetes sube" style="{s}" data-cursor="{esc(SERVICIOS[txt])}"><span>{esc(txt)}</span></div>'
+                if txt in SERVICIOS: o += f'<div class="abs cv corchetes sube" style="{s}"' + (f' data-cursor="{esc(SERVICIOS[txt])}"' if modo != 't' else '') + f'><span>{esc(txt)}</span></div>'
                 else:
                     h = n['href']; o += f'<a class="abs cv corchetes sube" style="{s}" href="{esc(h)}"{" target=_blank rel=noopener" if h.startswith("http") else ""}><span>{esc(txt)}</span></a>'
             elif isinstance(g, list): o += bloque_texto(g, None, modo, 'abs', 'p', True, 'lineas' + (' tarde' if n['cn'] == 'Texto Formación' else ' algo'))
             else: o += pintar(g, hj, None, modo)
+        y0, y1 = {'m': (0, 0), 't': (768, 1287), 'd': (789, 1365), 'x': (919, 1495)}[modo]
+        o = f'<div class="abs zona" style="left:0;right:0;top:{y0}px;height:{y1 - y0}px"></div>' + o
         v += vista(modo, H, o)
     return cabecera(pag, 'cab-gris') + f'<main>{v}</main>'
 

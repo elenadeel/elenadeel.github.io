@@ -1,6 +1,9 @@
 @font-face{font-family:Inter;src:url(/fuentes/inter.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:Inter;src:url(/fuentes/inter-cursiva.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
+/* Movimientos: los mismos muelles que en el diseño (0,4 s) */
+:root{--muelle:.4s cubic-bezier(.2,.8,.2,1);--suave:.4s cubic-bezier(.2,.8,.2,1)}
+@supports(transition-timing-function:linear(0,1)){:root{--muelle:.4s linear(0,0.057,0.188,0.344,0.498,0.635,0.749,0.837,0.903,0.949,0.98,0.999,1.009,1.014,1.015,1.014,1.012,1.01,1.008,1.005,1.004,1.002,1.001,1.001,1);--suave:.4s linear(0,0.058,0.18,0.321,0.455,0.573,0.671,0.75,0.812,0.86,0.897,0.924,0.945,0.96,0.971,0.979,0.985,0.989,0.992,0.994,0.996,0.997,0.998,0.999,1)}}
 html{background:#fff;-webkit-text-size-adjust:100%}
 body{font:500 11px/13.2px Inter,sans-serif;font-optical-sizing:none;color:#454545;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
@@ -28,23 +31,24 @@ main{container-type:inline-size;position:relative;width:100%}
 .c-nombre{left:16px}.c-work{left:173px}
 .c-prof{left:0;right:0;text-align:center;padding-left:1px}
 .c-about{left:calc(100% - 177px)}.c-moodboard{left:calc(100% - 80px)}
-.cab-blanca,.cab-blanca a:hover{color:#fff}
+.cab-blanca{color:#fff;mix-blend-mode:difference}
 .cab-blanca a:hover{color:rgba(255,255,255,.6)}
 .cab-dif{position:fixed;mix-blend-mode:difference;color:#5d5d5d}
 .cab-dif a,.cab-dif span{transition:color .3s ease}
 .cab-dif [data-sobre]{color:#fff}
 .cab-dif a:hover{color:rgba(255,255,255,.6)}
 @media(min-width:1200px) and (max-width:1439.98px){.c-work{left:162px}}
-@media(hover:hover) and (min-width:810px){
- nav a:hover::before{content:"[\00a0"}
- nav a:hover::after{content:"\00a0]"}
- nav a.der:hover{margin-left:-1.1em}
+@media(hover:hover){
+ .cab a:hover::before,.pie a:hover::before{content:"[\00a0"}
+ .cab a:hover::after,.pie a:hover::after{content:"\00a0]"}
+ .cab a.der:hover{margin-left:-1.1em}
+ .pie.der a:hover{margin-left:-14px}
 }
-@media(max-width:1199.98px) and (min-width:810px){.p-about .cab{position:fixed;background:#fff}}
+@media(max-width:1199.98px) and (min-width:810px){.p-about .cab,.p-work .cab{position:fixed;background:#fff}}
 @media(max-width:809.98px){
  .cab{display:flex;justify-content:space-between;padding:16px;color:rgba(69,69,69,.5);background:#fff;position:fixed;mix-blend-mode:normal;pointer-events:auto}
- .cab nav{display:contents}.cab a{position:static}.cab span{display:none}
- .cab-blanca{position:absolute;background:none;color:#fff}
+ .cab nav{display:contents}.cab a,.cab .c-nombre{position:static}.cab .c-prof{display:none}
+ .cab-blanca{position:absolute;background:none;color:#fff;mix-blend-mode:difference}
  .cab a:hover:not([aria-current]){color:inherit}
 }
 .pie a{color:rgba(69,69,69,.5)}
@@ -52,7 +56,7 @@ main{container-type:inline-size;position:relative;width:100%}
 
 /* Proyectos */
 .boton{padding:1px 5px;border-radius:1px;background:rgba(69,69,69,.05);font-size:12px;line-height:14.4px;white-space:nowrap!important}
-.boton span{opacity:.47;transition:opacity .4s cubic-bezier(.2,.8,.2,1)}
+.boton span{opacity:.47;transition:opacity var(--muelle)}
 .boton:hover span{opacity:1}
 .titulo-m{position:fixed;top:0;left:0;right:0;height:144.8px;background:#fff;z-index:4}
 .titulo-m .fijo{position:absolute}
@@ -63,28 +67,30 @@ main{container-type:inline-size;position:relative;width:100%}
 .texto-m{margin-left:16px;margin-right:16px}
 
 /* Home */
-.fila{display:block;transition:opacity .4s cubic-bezier(.2,.8,.2,1)}
+.fila{display:block;will-change:opacity;transition:opacity var(--muelle)}
+.intro .abs:has(>p>a){mix-blend-mode:difference}
 .intro a{color:#fff}
 .intro a:hover{color:rgba(255,255,255,.6)}
 .previa{position:absolute;overflow:hidden;border-radius:3px;z-index:11;opacity:0;visibility:hidden;transition:opacity .35s cubic-bezier(.22,1,.36,1),visibility 0s .35s}
 .previa.si{opacity:1;visibility:visible;transition:opacity .35s cubic-bezier(.22,1,.36,1)}
-@media(min-width:1200px){.fila.si,.fila:hover{opacity:1!important}}
-@media(min-width:1200px){.previa{pointer-events:none}}
+@media(min-width:1200px){.fila:hover{opacity:1!important}}
 
 /* Work */
-.tarjeta .abs{transition:opacity .4s cubic-bezier(.2,.8,.2,1)}
-@media(hover:hover){.tarjeta:hover .abs{opacity:1!important}}
+.tarjeta .marco{will-change:transform}
+.tarjeta .abs{transition:opacity var(--muelle),transform var(--muelle)}
+@media(hover:hover){.tarjeta:hover .abs{opacity:1!important}.tarjeta:hover .marco{transform:scale(.97)}}
 
 /* Moodboard */
 .pieza img{width:100%;height:100%}
-.pieza figcaption{position:absolute;left:0;top:calc(100% + 10px);white-space:nowrap;font-size:10px;line-height:12px;font-weight:400;letter-spacing:-.2px;opacity:0;transition:opacity .4s cubic-bezier(.2,.8,.2,1)}
+.pieza figcaption{position:absolute;left:0;top:calc(100% + 10px);white-space:nowrap;font-size:10px;line-height:12px;font-weight:400;letter-spacing:-.2px;opacity:0;transition:opacity var(--suave)}
 @media(hover:hover){.pieza:hover figcaption{opacity:.6}}
 .v-m .pieza{cursor:pointer;transition:translate .4s cubic-bezier(.22,1,.36,1)}
 .rotulo{position:absolute;z-index:2;pointer-events:none;font-size:8px;line-height:10px;letter-spacing:-.02em;opacity:.6;animation:ver .4s cubic-bezier(.22,1,.36,1)}
 @keyframes ver{from{opacity:0}}
 
 /* About */
-.etiqueta{padding:1px 5px;border-radius:1px;background:rgba(69,69,69,.06);font-size:12px;line-height:14.4px;width:max-content;animation:flota 1s cubic-bezier(.44,0,.56,1) infinite alternate}
+.etiqueta{padding:1px 5px;border-radius:1px;background:rgba(69,69,69,.06);font-size:12px;line-height:14.4px;width:max-content;animation:flota 1s cubic-bezier(.44,0,.56,1) infinite alternate paused}
+.etiqueta.a-la-vista{animation-play-state:running}
 .etiqueta span{opacity:.47;display:block}
 @keyframes flota{to{transform:translateY(5px)}}
 .bio{position:absolute;left:16px;transform:translateY(-50%)}
@@ -96,6 +102,8 @@ main{container-type:inline-size;position:relative;width:100%}
 .js .aparece{opacity:0;transform:translateY(30px)}
 .js .aparece.ya{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
 .js .lineas:not(.ya){visibility:hidden}
+.p-about .lineas{font-kerning:none;font-variant-ligatures:none}
+@media(min-width:810px){.lineas{font-kerning:none;font-variant-ligatures:none}}
 .linea{display:block;white-space:nowrap;opacity:0;animation:linea var(--d,1.2s) cubic-bezier(.16,1,.3,1) forwards}
 @keyframes linea{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .js .sube:not(.ya){opacity:0}
@@ -111,5 +119,6 @@ main{container-type:inline-size;position:relative;width:100%}
 #cursor{position:fixed;left:-7px;top:-7px;width:14px;height:14px;background:#dedede;z-index:99;pointer-events:none;opacity:0}
 #cursor.si{opacity:1}
 #cursor div{position:absolute;left:24px;top:-2px;width:240px;padding:1px 5px;border-radius:1px;background:#f4f4f4;color:#6e6e6e;font-size:12px;line-height:14.4px}
+#cursor.claro{color:#fff!important}
 #cursor.scroll{background:none;width:auto;height:auto;left:-15px;color:#454545}
 @media(hover:hover) and (pointer:fine){.con-cursor,.con-cursor *{cursor:none!important}}
