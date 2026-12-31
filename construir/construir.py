@@ -457,6 +457,10 @@ def about(pag):
     return cabecera(pag, 'cab-gris') + f'<main>{v}</main>'
 
 # ---------- salida ----------
+# Cloudflare Web Analytics: código (público) del sitio; vacío = no se miden visitas
+ANALITICA = ''
+MEDIDOR = f'''<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "{ANALITICA}"}}'></script>\n''' if ANALITICA else ''
+
 def pagina(ruta, cuerpo, clase):
     doc = f'''<!DOCTYPE html>
 <html lang="es">
@@ -476,7 +480,7 @@ def pagina(ruta, cuerpo, clase):
 </head>
 <body class="{clase}">
 {cuerpo}
-</body>
+{MEDIDOR}</body>
 </html>
 '''
     d = os.path.join(SAL, ruta); os.makedirs(os.path.dirname(d), exist_ok=True); open(d, 'w').write(doc)
