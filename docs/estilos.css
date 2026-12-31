@@ -84,6 +84,8 @@ main{container-type:inline-size;position:relative;width:100%}
 .pieza img{width:100%;height:100%}
 .pieza figcaption{position:absolute;left:0;top:calc(100% + .83333cqw);white-space:nowrap;font-size:.83333cqw;line-height:1cqw;font-weight:400;letter-spacing:-.016667cqw;opacity:0;transition:opacity var(--suave)}
 @media(min-width:810px){.pieza:hover figcaption{opacity:.6}}
+/* En ordenador, los pies tienen el tamaño de los textos de la cabecera (lo pidió Elena; en Framer crecen con el ancho) */
+@media(min-width:1200px){.pieza figcaption{font-size:min(11px,.83333cqw);line-height:min(13.2px,1cqw);letter-spacing:max(-.22px,-.016667cqw)}}
 .v-m .pieza::after{content:"";position:absolute;inset:-9px}
 .v-m .pieza{cursor:pointer;transition:translate .4s cubic-bezier(.22,1,.36,1)}
 .rotulo{position:absolute;z-index:2;pointer-events:none;font-size:8px;line-height:10px;letter-spacing:-.02em;opacity:.6;animation:ver .4s cubic-bezier(.22,1,.36,1)}
