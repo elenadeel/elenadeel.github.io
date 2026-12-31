@@ -290,7 +290,10 @@ def flujo(raiz, hj, H):
     for y0, y1, g in it:
         if bandas and y0 < bandas[-1][1] - 1 and not isinstance(g, list): bandas[-1][2].append(g); bandas[-1][1] = max(bandas[-1][1], y1)
         else: bandas.append([y0, y1, [g]])
-    o, ant = '', 0
+    o, ant, aviso = '', 0, ''
+    # Modular Series: Elena quiere el aviso del sonido al final del primer bloque de texto, no encima de la primera pieza
+    if isinstance(bandas[0][2][0], list) and bandas[0][2][0][0].b[0]['txt'].startswith('Activa el sonido'):
+        y0, _, (g,) = bandas.pop(0); aviso = f'<p><br></p><p>{tramos(g[0].b[1])}</p>'; ant = bandas[0][0] - y0; H = [h - 3 for h in H]
     arriba = lambda gs: [min(v) for v in zip(*((g[0] if isinstance(g, list) else g).rect('y') for g in gs))]
     for i, (y0, y1, gs) in enumerate(bandas):
         m = num(y0 - ant); ant = y1
@@ -303,6 +306,7 @@ def flujo(raiz, hj, H):
                 sig = [b - a for a, b in zip(arriba(gs), arriba(bandas[i + 1][2]))]
                 if max(sig) - min(sig) < 1: e['min-height'] = f'{num(y1 - y0)}px'
             ps = ''.join(f'<p{propio(x.b[1], gs[0][0].b[1])}>{tramos(x.b[1])}</p>' for x in gs[0])
+            ps += aviso; aviso = ''
             o += f'<div class="texto-m{" cv" if cv else ""} lineas" style="margin-top:{m}px;{est(e)}">{ps}</div>'
         else:
             dentro = ''
