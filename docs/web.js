@@ -61,12 +61,13 @@
   if (filas.length) {
     const ancho = matchMedia('(min-width:1200px)')
     const mia = (f) => $('.previa', f.closest('.v')).find((p) => p.dataset.p === f.dataset.p)
+    const hay = () => $('.previa.si').length > 0 // con una vista abierta, tocar en otra parte solo la cierra
     const quitar = () => $('.previa.si,.fila.si').forEach((e) => e.classList.remove('si'))
     const poner = (f) => { quitar(); const p = mia(f), i = p.firstElementChild; if (!i.src) i.src = i.dataset.src; p.classList.add('si'); f.classList.add('si') }
     filas.forEach((f) => {
       f.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && ancho.matches) poner(f) })
       f.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && ancho.matches && !e.relatedTarget?.closest?.('.previa.si')) quitar() })
-      f.addEventListener('click', (e) => { if (!ancho.matches) { e.preventDefault(); f.classList.contains('si') ? quitar() : poner(f) } })
+      f.addEventListener('click', (e) => { if (!ancho.matches) { e.preventDefault(); if (hay()) quitar(); else poner(f) } })
     })
     // La vista previa sigue abierta mientras el ratón está encima de ella
     $('.previa').forEach((p) => p.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && ancho.matches) { const f = e.relatedTarget?.closest?.('.fila'); if (!f || mia(f) !== p) quitar() } }))

@@ -79,10 +79,11 @@ main{container-type:inline-size;position:relative;width:100%}
 .tarjeta .abs{transition:opacity var(--muelle),transform var(--muelle)}
 @media(hover:hover){.tarjeta:hover .abs{opacity:1!important}.tarjeta:hover .marco{transform:scale(.97)}}
 
-/* Moodboard */
+/* Moodboard: en tablet y ordenador todo el tablero, también los pies, crece con el ancho */
 .pieza img{width:100%;height:100%}
-.pieza figcaption{position:absolute;left:0;top:calc(100% + 10px);white-space:nowrap;font-size:10px;line-height:12px;font-weight:400;letter-spacing:-.2px;opacity:0;transition:opacity var(--suave)}
-@media(hover:hover){.pieza:hover figcaption{opacity:.6}}
+.pieza figcaption{position:absolute;left:0;top:calc(100% + .83333cqw);white-space:nowrap;font-size:.83333cqw;line-height:1cqw;font-weight:400;letter-spacing:-.016667cqw;opacity:0;transition:opacity var(--suave)}
+@media(min-width:810px){.pieza:hover figcaption{opacity:.6}}
+.v-m .pieza::after{content:"";position:absolute;inset:-9px}
 .v-m .pieza{cursor:pointer;transition:translate .4s cubic-bezier(.22,1,.36,1)}
 .rotulo{position:absolute;z-index:2;pointer-events:none;font-size:8px;line-height:10px;letter-spacing:-.02em;opacity:.6;animation:ver .4s cubic-bezier(.22,1,.36,1)}
 @keyframes ver{from{opacity:0}}

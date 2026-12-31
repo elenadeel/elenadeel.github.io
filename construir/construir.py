@@ -382,6 +382,13 @@ def marco(g, s, hj):
 def pos0(n, modo): return {'left': expr(n.rect('x'), modo), 'top': expr(n.rect('y'), modo)}
 
 # ---------- Moodboard ----------
+def radio(b, modo):
+    r = b.get('rad', '0')
+    return r if modo == 'm' or not re.fullmatch(r'[\d.]+px', r) else f'{num(float(r[:-2]) / 12)}cqw'
+
+def ajuste(b):
+    """Encaje de la imagen cuando no es el normal (llenar la caja, centrada)."""
+    return (f';object-fit:{b["fit"]}' if b['fit'] != 'cover' else '') + (f';object-position:{b["op2"]}' if b['op2'] != '50% 50%' else '')
 def moodboard(pag):
     global MODO
     v = ''
@@ -395,7 +402,7 @@ def moodboard(pag):
                 tit = TITULOS.get(n['src'].split('.')[0]); dat = ''
                 if modo == 'm' and tit: dat = f' data-t="{esc(tit[0])}" data-b="{tit[1]}" data-i="{tit[2]}"'
                 alt = esc(tit[0]) if tit else ''
-                ult = f'<figure class="abs pieza" style="{est(c)}"{dat}><img src="/media/{f["f"]}" width="{f["w"]}" height="{f["h"]}" loading="lazy" decoding="async" alt="{alt}" style="border-radius:{n.b[0].get("rad", "0")}">'
+                ult = f'<figure class="abs pieza" style="{est(c)}"{dat}><img src="/media/{f["f"]}" width="{f["w"]}" height="{f["h"]}" loading="lazy" decoding="async" alt="{alt}" style="border-radius:{radio(n.b[0], modo)}{ajuste(n.b[0])}">'
             elif n['t'] == 'T' and n['cn'] == 'Pie de foto' and ult:
                 ult += f'<figcaption>{tramos(n.b[0])}</figcaption>'
             elif isinstance(g, list) and any(q[3] for q in n.b[0]['runs'] if len(q) > 3):  # menú de abajo
