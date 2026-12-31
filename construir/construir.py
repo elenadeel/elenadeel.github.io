@@ -458,8 +458,8 @@ def about(pag):
 
 # ---------- salida ----------
 # Cloudflare Web Analytics: código (público) del sitio; vacío = no se miden visitas
-ANALITICA = ''
-MEDIDOR = f'''<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "{ANALITICA}"}}'></script>\n''' if ANALITICA else ''
+ANALITICA = '624d5e1146ba4eadaf9736d8b2678d4a'
+MEDIDOR = f'''<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "{ANALITICA}"}}'></script>\n''' if ANALITICA else ''
 
 def pagina(ruta, cuerpo, clase):
     doc = f'''<!DOCTYPE html>
