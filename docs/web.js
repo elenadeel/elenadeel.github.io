@@ -49,6 +49,20 @@
   }
   d.fonts.ready.then(() => ver($('.lineas'), enLineas))
 
+  // Con el dedo, los enlaces enseñan al tocarlos lo mismo que con el ratón encima (corchetes, opacidad, encogido) y después se abren
+  let puntero = 'mouse', viaje
+  const sinToque = () => $('.toque').forEach((e) => e.classList.remove('toque'))
+  addEventListener('pointerdown', (e) => { puntero = e.pointerType }, { capture: true, passive: true })
+  addEventListener('pageshow', sinToque)
+  d.addEventListener('click', (e) => {
+    const a = e.target.closest('.cab a,.pie a,.intro a,a.corchetes,.boton,.tarjeta')
+    if (!a || !a.href || puntero === 'mouse' || !e.detail) return
+    sinToque(); clearTimeout(viaje); a.classList.add('toque')
+    const fuera = a.target || a.origin !== location.origin || a.getAttribute('href') === '#' || a.hasAttribute('aria-current')
+    if (!fuera) e.preventDefault()
+    viaje = setTimeout(() => { if (fuera) sinToque(); else location.href = a.href }, fuera ? 700 : 350)
+  })
+
   // El enlace a la página en la que ya estás sube al principio con un desplazamiento suave
   d.addEventListener('click', (e) => {
     const a = e.target.closest('a')
@@ -71,9 +85,35 @@
     })
     // La vista previa sigue abierta mientras el ratón está encima de ella
     $('.previa').forEach((p) => p.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && ancho.matches) { const f = e.relatedTarget?.closest?.('.fila'); if (!f || mia(f) !== p) quitar() } }))
-    d.addEventListener('click', (e) => { if (!e.target.closest('.fila,.previa')) quitar() })
+    $('main')[0].addEventListener('click', (e) => { if (!e.target.closest('.fila,.previa')) quitar() })
     addEventListener('load', () => $('.previa img').filter((i) => getComputedStyle(i.closest('.v')).display !== 'none').forEach((i) => { i.src = i.dataset.src }))
     addEventListener('pageshow', quitar)
+  }
+
+  // About: al tocar un servicio sale su descripción debajo y los siguientes le hacen sitio
+  const servicios = $('.corchetes[data-cursor]')
+  if (servicios.length) {
+    let nota, abierto
+    const cerrar = () => { nota?.remove(); abierto?.classList.remove('toque'); nota = abierto = null; $('.corre').forEach((e) => { e.style.translate = '' }) }
+    servicios.forEach((s) => s.addEventListener('click', () => {
+      if (puntero === 'mouse' && innerWidth >= 1200) return
+      const era = abierto; cerrar()
+      if (s === era) return
+      abierto = s; s.classList.add('toque')
+      const v = s.closest('.v'), x = s.offsetLeft, y = s.offsetTop + s.offsetHeight + 4
+      nota = d.createElement('div'); nota.className = 'nota'; nota.role = 'status'; nota.textContent = s.dataset.cursor
+      Object.assign(nota.style, { left: x + 'px', top: y + 'px', width: Math.min(240, v.clientWidth - x - 16) + 'px' })
+      v.append(nota)
+      const lista = servicios.filter((q) => v.contains(q)), fin = lista.at(-1), baja = nota.offsetHeight + 4
+      const arriba = (e) => { let t = 0; for (; e && e !== v; e = e.offsetParent) t += e.offsetTop; return t }
+      const contacto = $('.etiqueta,a.corchetes', v).filter((e) => arriba(e) > arriba(fin))
+      const falta = Math.max(0, arriba(fin) + fin.offsetHeight + baja + 24 - Math.min(...contacto.map(arriba)))
+      const mover = (e, px) => { e.classList.add('corre'); e.style.translate = `0 ${px}px` }
+      lista.slice(lista.indexOf(s) + 1).forEach((e) => mover(e, baja))
+      if (falta) contacto.forEach((e) => mover(e, falta))
+    }))
+    d.addEventListener('pointerup', (e) => { if (!e.target.closest?.('.corchetes[data-cursor]')) cerrar() })
+    addEventListener('resize', () => { if (abierto && !abierto.offsetParent) cerrar() })
   }
 
   // Moodboard en el móvil: al tocar un objeto sale su título
@@ -133,7 +173,7 @@
       if (e.pointerType !== 'mouse') return
       const ok = true; raiz.classList.toggle('con-cursor', ok); c.classList.toggle('si', ok); if (!ok) return
       c.style.transform = `translate(${e.clientX}px,${e.clientY}px)`
-      const s = e.target.closest?.('[data-cursor]'), en = (q) => e.target.closest?.(q)
+      const s = innerWidth >= 1200 && e.target.closest?.('[data-cursor]'), en = (q) => e.target.closest?.(q)
       const zona = about && $('.zona').find(visible)?.getBoundingClientRect()
       const scroll = about ? !(e.clientY >= zona.top && e.clientY < zona.bottom) && !(en('a') && innerWidth >= 1200) : en('.intro,.cab') && !en('a') && e.pageY >= 29.2
       const k = s ? s.dataset.cursor : scroll ? '#' : ''

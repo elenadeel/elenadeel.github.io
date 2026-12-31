@@ -112,7 +112,7 @@ def tramos(b):
         elif r[1] != peso: t = f'<span style="font-weight:{r[1]}">{t}</span>'
         if r[2] == 'italic' and 'italic' not in b['f'].split()[3]: t = f'<i>{t}</i>'
         if r[3]:
-            e = enlace(r[3]); t = f'<a href="{esc(e)}"' + (' target="_blank" rel="noopener"' if e.startswith('http') else '') + f'>{t}</a>'
+            e = enlace(r[3]); e = '/work' if t == 'Work' and e == '/' else e; t = f'<a href="{esc(e)}"' + (' target="_blank" rel="noopener"' if e.startswith('http') else '') + f'>{t}</a>'
         o += t
     return o or '&nbsp;'
 
@@ -438,7 +438,7 @@ def about(pag):
                 o += f'<div class="abs etiqueta" style="left:{expr(n.rect("x"), modo)};top:{num(y)}px"><span>{esc(hj[id(n)][0].b[0]["txt"])}</span></div>'
             elif nm in ('Grande', 'Pequeño'):
                 t = hj[id(n)][0].b[0]; e, _ = fuente(t); txt = t['txt']; s = est({**pos0(n, modo), **e, 'animation-delay': f'{(.8 + .07 * ns if ns < 5 else .87 + .07 * (ns - 5)):.2f}s'}); ns += 1
-                if txt in SERVICIOS: o += f'<div class="abs cv corchetes sube" style="{s}"' + (f' data-cursor="{esc(SERVICIOS[txt])}"' if modo in 'dx' else '') + f'><span>{esc(txt)}</span></div>'
+                if txt in SERVICIOS: o += f'<div class="abs cv corchetes sube" style="{s}"' + f' data-cursor="{esc(SERVICIOS[txt])}"' + f'><span>{esc(txt)}</span></div>'
                 else:
                     h = n['href']; o += f'<a class="abs cv corchetes sube" style="{s}" href="{esc(h)}"{" target=_blank rel=noopener" if h.startswith("http") else ""}><span>{esc(txt)}</span></a>'
             elif isinstance(g, list): o += bloque_texto(g, None, modo, 'abs', 'p', True, 'lineas' + (' tarde' if n['cn'] == 'Texto Formación' else ' algo'))

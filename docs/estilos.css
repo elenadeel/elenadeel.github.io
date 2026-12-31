@@ -99,6 +99,21 @@ main{container-type:inline-size;position:relative;width:100%}
 .corchetes{white-space:pre;background:#fff}
 @media(hover:hover){.corchetes:hover{z-index:2}.corchetes:hover::before{content:"[ "}.corchetes:hover::after{content:" ]"}}
 
+/* Toques: lo mismo que con el ratón encima, al pulsar con el dedo */
+.cab a.toque,.pie a.toque{color:#454545}
+.cab-blanca a.toque,.cab-dif a.toque,.intro a.toque{color:rgba(255,255,255,.6)}
+@media(max-width:809.98px){.cab-dif a.toque{color:#454545}}
+.cab a.toque::before,.pie a.toque::before{content:"[\00a0"}
+.cab a.toque::after,.pie a.toque::after{content:"\00a0]"}
+.cab a.der.toque{margin-left:-1.1em}
+.pie.der a.toque{margin-left:-14px}
+.corchetes.toque{z-index:2}.corchetes.toque::before{content:"[ "}.corchetes.toque::after{content:" ]"}
+.boton.toque span{opacity:1}
+.tarjeta.toque .abs{opacity:1!important}.tarjeta.toque .marco{transform:scale(.97)}
+.nota{position:absolute;z-index:2;padding:1px 5px;border-radius:1px;background:#f4f4f4;color:#6e6e6e;font-size:12px;line-height:14.4px;animation:ver .4s cubic-bezier(.22,1,.36,1)}
+.corre{transition:translate .4s cubic-bezier(.22,1,.36,1)}
+@media(hover:none){.corchetes[data-cursor]{cursor:pointer;-webkit-tap-highlight-color:transparent}.corchetes[data-cursor] span::before{content:"";position:absolute;inset:-4px -12px}}
+
 /* Movimiento */
 .js .aparece{opacity:0;transform:translateY(30px)}
 .js .aparece.ya{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
