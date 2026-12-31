@@ -466,7 +466,7 @@ def pagina(ruta, cuerpo, clase):
 <title>{esc(TITULO)}</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(TITULO)}">
-<meta property="og:image" content="https://elenadeel.github.io/compartir.png">
+<meta property="og:image" content="https://elenadeel.github.io/compartir-estampas.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icono-claro.png" media="(prefers-color-scheme: light)">
 <link rel="icon" href="/icono-oscuro.png" media="(prefers-color-scheme: dark)">
